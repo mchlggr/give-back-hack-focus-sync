@@ -8,7 +8,6 @@ import {
   PlusCircle,
   TrendingUp,
   Users,
-  Bell,
   CheckCircle2,
   Pill,
   Moon,
@@ -26,12 +25,108 @@ import {
   Target,
   Menu,
   Verified,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import type { DailyLog, View } from './types';
 
 type LogFormData = Omit<DailyLog, 'sleepHours'> & {
   sleepHours: string;
+};
+
+type SessionNotesPreviewId = 'julian' | 'sarah';
+
+type SessionNotesPreview = {
+  provider: string;
+  role: string;
+  label: string;
+  lead: string;
+  sections: Array<{
+    title: string;
+    items: string[];
+  }>;
+  sourceNote: string;
+};
+
+const VIEW_TITLES: Record<View, string> = {
+  home: 'Mind Sync',
+  log: 'Daily Log',
+  roadmap: 'Roadmap',
+  insights: 'Insights',
+  schedule: 'Schedule',
+  team: 'Team',
+  profile: 'Profile',
+};
+
+const SESSION_NOTES_PREVIEWS: Record<SessionNotesPreviewId, SessionNotesPreview> = {
+  julian: {
+    provider: 'Dr. Julian Vance',
+    role: 'Psychiatrist',
+    label: 'Prototype Visit Summary',
+    lead:
+      'Mock example: this draft restates patterns already captured in symptom tracking so the patient has a clear, factual summary to bring into the visit.',
+    sections: [
+      {
+        title: 'Recent patient-reported patterns',
+        items: [
+          'The patient logged stronger focus and easier task initiation on mornings when medication was taken on time.',
+          'Several shorter-sleep nights were followed by lower energy and more difficulty staying on task the next day.',
+          'The patient noted lower appetite earlier in the day, with appetite returning later in the evening.',
+        ],
+      },
+      {
+        title: 'Symptoms and details the patient tracked',
+        items: [
+          'Dry mouth and headache were marked on a few recent check-ins.',
+          'On mornings when the routine started later than usual, distractibility and start-up resistance were more noticeable by late morning.',
+          'The patient described the day as less predictable when breakfast timing shifted or sleep was shortened.',
+        ],
+      },
+      {
+        title: 'Topics the patient may want to bring up',
+        items: [
+          'Whether the current routine matches how the patient\'s mornings actually unfold.',
+          'Whether the appetite, dry mouth, or headache notes are worth discussing in more detail.',
+          'What additional information would be helpful for the patient to keep tracking before the next check-in.',
+        ],
+      },
+    ],
+    sourceNote: 'Prototype only. Mock data based on symptom tracking, sleep, appetite, and medication log entries.',
+  },
+  sarah: {
+    provider: 'Sarah Mitchell',
+    role: 'ADHD Coach',
+    label: 'Prototype Coaching Summary',
+    lead:
+      'Mock example: this draft summarizes patterns the patient has already logged so they can start the coaching conversation with concrete examples.',
+    sections: [
+      {
+        title: 'Recent patient-reported patterns',
+        items: [
+          'Task completion was higher on days when the first work block was chosen the night before.',
+          'Shorter, concrete task lists felt easier to start than open-ended daily goals.',
+          'Energy and social connection were both rated higher on days with earlier movement or time outside.',
+        ],
+      },
+      {
+        title: 'Situations that felt harder',
+        items: [
+          'Low-sleep mornings were associated with avoidance of administrative or multi-step tasks.',
+          'Switching between obligations often led to a stalled restart on the next task.',
+          'Follow-through was weaker when there was no visible accountability cue or defined first step.',
+        ],
+      },
+      {
+        title: 'Topics the patient may want to discuss',
+        items: [
+          'Which existing routines felt easiest to repeat on lower-energy mornings.',
+          'How to make weekly priorities visible before the day begins.',
+          'What kind of accountability structure feels realistic between coaching sessions.',
+        ],
+      },
+    ],
+    sourceNote: 'Prototype only. Mock data based on daily tasks, energy ratings, social check-ins, and reflection prompts.',
+  },
 };
 
 // --- Components ---
@@ -68,50 +163,129 @@ const BottomNav = ({ activeView, setView }: { activeView: View, setView: (v: Vie
   );
 };
 
-const Header = ({ title, showMenu = false }: { title: string, showMenu?: boolean }) => (
-  <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md flex justify-between items-center px-6 h-16">
-    <div className="flex items-center gap-3">
-      {showMenu && <Menu className="text-primary cursor-pointer" size={24} />}
-      {!showMenu && (
-        <div className="w-8 h-8 rounded-full overflow-hidden bg-surface-container">
-          <Image
-            src="https://picsum.photos/seed/alex/100/100"
-            alt="Profile"
-            width={100}
-            height={100}
-            sizes="32px"
-            className="w-full h-full object-cover"
-          />
-        </div>
-      )}
-      <span className="font-headline font-bold text-primary tracking-wide text-lg">{title}</span>
-    </div>
+const Header = ({ title }: { title: string }) => (
+  <header className="fixed top-0 w-full z-50 flex h-20 items-center justify-between bg-surface/90 px-6 backdrop-blur-md">
     <div className="flex items-center gap-4">
-      <button className="p-2 rounded-full hover:bg-surface-container-low transition-colors">
-        <Bell size={20} className="text-primary" />
+      <button
+        aria-label="Open menu"
+        className="rounded-2xl p-1 text-primary transition-transform active:scale-95"
+        type="button"
+      >
+        <Menu size={30} />
       </button>
+      <span className="font-headline text-2xl font-bold tracking-tight text-primary">{title}</span>
     </div>
-  </header>
-);
-
-const TeamHeader = () => (
-  <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md flex justify-between items-center px-6 h-16">
-    <div className="flex items-center gap-3">
-      <Menu className="text-primary cursor-pointer" size={24} />
-      <span className="font-headline font-bold text-primary tracking-wide text-lg">Team</span>
-    </div>
-    <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container bg-surface-container">
+    <div className="h-11 w-11 rounded-full overflow-hidden border-2 border-primary-container bg-surface-container shadow-sm">
       <Image
-        src="https://picsum.photos/seed/team-user/100/100"
+        src="https://picsum.photos/seed/focus-sync-user/100/100"
         alt="Profile"
         width={100}
         height={100}
-        sizes="40px"
+        sizes="44px"
         className="w-full h-full object-cover"
       />
     </div>
   </header>
 );
+
+const SessionNotesModal = ({
+  previewId,
+  onClose,
+}: {
+  previewId: SessionNotesPreviewId | null;
+  onClose: () => void;
+}) => {
+  const preview = previewId ? SESSION_NOTES_PREVIEWS[previewId] : null;
+
+  return (
+    <AnimatePresence>
+      {preview && (
+        <>
+          <motion.div
+            key="session-notes-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 z-[70] bg-on-surface/20 backdrop-blur-sm"
+          />
+
+          <motion.div
+            key="session-notes-panel"
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 32 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            className="fixed inset-x-3 bottom-3 z-[80] max-h-[85vh] overflow-hidden rounded-[2rem] border border-surface-container-high bg-surface shadow-[0_24px_60px_rgba(49,51,46,0.16)] md:left-1/2 md:right-auto md:top-1/2 md:bottom-auto md:w-[min(42rem,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="session-notes-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-surface-container-high bg-surface-container-low px-5 py-5 sm:px-6">
+              <div className="space-y-2">
+                <span className="inline-flex rounded-full bg-primary-container px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-on-primary-container">
+                  {preview.label}
+                </span>
+                <div className="space-y-1">
+                  <h2 id="session-notes-title" className="font-headline text-2xl font-bold text-on-surface">
+                    {preview.provider}
+                  </h2>
+                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-secondary">
+                    {preview.role}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                aria-label="Close notes preview"
+                className="rounded-2xl bg-surface px-3 py-3 text-outline transition-colors hover:text-primary"
+                onClick={onClose}
+                type="button"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="max-h-[calc(85vh-7.5rem)] space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+              <div className="rounded-[1.5rem] border border-primary-container bg-primary-container/45 px-4 py-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-on-primary-container">
+                  Prototype Example
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-on-primary-container">
+                  Mock data. This preview is intended to restate patient-tracked patterns for discussion only.
+                </p>
+              </div>
+
+              <p className="rounded-[1.5rem] bg-surface-container-low px-4 py-4 text-sm leading-relaxed text-on-surface">
+                {preview.lead}
+              </p>
+
+              {preview.sections.map((section) => (
+                <section key={section.title} className="rounded-[1.5rem] bg-surface-container-lowest p-4 shadow-sm">
+                  <h3 className="font-headline text-lg font-bold text-on-surface">{section.title}</h3>
+                  <ul className="mt-3 space-y-2">
+                    {section.items.map((item) => (
+                      <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-on-surface-variant">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+
+              <div className="rounded-[1.5rem] border border-outline-variant/60 bg-surface px-4 py-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-outline">Source</p>
+                <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">{preview.sourceNote}</p>
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+};
 
 // --- Views ---
 
@@ -121,7 +295,7 @@ const HomeView: FC<{ setView: (v: View) => void }> = ({ setView }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
-      className="pt-24 px-6 pb-32 max-w-4xl mx-auto space-y-8"
+      className="pt-28 px-6 pb-32 max-w-4xl mx-auto space-y-8"
     >
       <section className="space-y-1">
         <h1 className="font-headline text-3xl font-extrabold tracking-tight text-on-surface">Hello, Alex</h1>
@@ -313,7 +487,7 @@ const LogView: FC<{ onComplete: () => void }> = ({ onComplete }) => {
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      className="pt-24 pb-32 px-6 max-w-2xl mx-auto min-h-screen"
+      className="pt-28 pb-32 px-6 max-w-2xl mx-auto min-h-screen"
     >
       <div className="mb-10 flex items-center justify-between">
         <div className="flex-1 h-1.5 bg-surface-container rounded-full overflow-hidden mr-4">
@@ -685,7 +859,7 @@ const RoadmapView: FC = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
-      className="pt-20 px-6 pb-32 max-w-2xl mx-auto space-y-8"
+      className="pt-24 px-6 pb-32 max-w-2xl mx-auto space-y-8"
     >
       <section className="space-y-2 pt-4">
         <h1 className="font-headline text-3xl font-extrabold text-primary tracking-tight">Roadmap</h1>
@@ -786,7 +960,7 @@ const InsightsView: FC = () => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="pt-24 px-6 pb-32 max-w-2xl mx-auto space-y-8"
+      className="pt-28 px-6 pb-32 max-w-2xl mx-auto space-y-8"
     >
       <section className="space-y-1">
         <h2 className="text-3xl font-bold tracking-tight text-on-surface">Your Day at a Glance</h2>
@@ -862,7 +1036,7 @@ const ScheduleView: FC = () => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="pt-20 px-6 pb-32 space-y-8 max-w-md mx-auto"
+      className="pt-24 px-6 pb-32 space-y-8 max-w-md mx-auto"
     >
       <section className="space-y-4">
         <div className="flex items-center justify-between px-2">
@@ -914,146 +1088,160 @@ const ScheduleView: FC = () => {
 };
 
 const TeamView: FC = () => {
+  const [activePreview, setActivePreview] = useState<SessionNotesPreviewId | null>(null);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -16 }}
-      className="pt-24 px-6 pb-32 max-w-2xl mx-auto space-y-6"
-    >
-      <section className="space-y-2">
-        <h1 className="font-headline text-3xl font-extrabold tracking-tight text-primary">Your Care Network</h1>
-        <p className="max-w-xl text-on-surface-variant leading-relaxed">
-          Prepare for your sessions with personalized clinical notes generated from your daily ADHD
-          signals and symptom logs.
-        </p>
-      </section>
+    <>
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -16 }}
+        className="pt-28 px-6 pb-32 max-w-2xl mx-auto space-y-6"
+      >
+        <section className="space-y-2">
+          <h1 className="font-headline text-3xl font-extrabold tracking-tight text-primary">Your Care Network</h1>
+          <p className="max-w-xl text-on-surface-variant leading-relaxed">
+            Prepare for your sessions with personalized clinical notes generated from your daily ADHD
+            signals and symptom logs.
+          </p>
+        </section>
 
-      <section className="space-y-6">
-        <div className="rounded-[2rem] bg-surface-container-low p-5 sm:p-6 shadow-sm transition-colors hover:bg-surface-container-high">
-          <div className="flex flex-col gap-5 sm:flex-row">
-            <div className="relative h-20 w-20 overflow-hidden rounded-2xl bg-surface-container-highest">
-              <Image
-                src="https://picsum.photos/seed/julian-vance/240/240"
-                alt="Dr. Julian Vance"
-                fill
-                sizes="80px"
-                className="object-cover"
-              />
-            </div>
-
-            <div className="flex-1 space-y-3">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h2 className="font-headline text-2xl font-bold text-on-surface">Dr. Julian Vance</h2>
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary">Psychiatrist</p>
-                </div>
-                <span className="w-fit rounded-full bg-secondary-container px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-on-secondary-container">
-                  Medication
-                </span>
+        <section className="space-y-6">
+          <div className="rounded-[2rem] bg-surface-container-low p-5 sm:p-6 shadow-sm transition-colors hover:bg-surface-container-high">
+            <div className="flex flex-col gap-5 sm:flex-row">
+              <div className="relative h-20 w-20 overflow-hidden rounded-2xl bg-surface-container-highest">
+                <Image
+                  src="https://picsum.photos/seed/julian-vance/240/240"
+                  alt="Dr. Julian Vance"
+                  fill
+                  sizes="80px"
+                  className="object-cover"
+                />
               </div>
 
-              <p className="text-sm italic leading-relaxed text-on-surface-variant">
-                Focus: ADHD medication prescribing and physiological symptom management.
-              </p>
+              <div className="flex-1 space-y-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <h2 className="font-headline text-2xl font-bold text-on-surface">Dr. Julian Vance</h2>
+                    <p className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary">Psychiatrist</p>
+                  </div>
+                  <span className="w-fit rounded-full bg-secondary-container px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-on-secondary-container">
+                    Medication
+                  </span>
+                </div>
 
-              <div className="space-y-2 pt-1">
-                <button className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-primary to-primary-dim px-4 py-3 font-headline font-semibold text-white shadow-[0_16px_28px_rgba(62,102,98,0.16)] transition-transform active:scale-[0.98]">
-                  <CheckCircle2 size={18} />
-                  Generate Session Notes
-                </button>
-                <p className="text-center text-[10px] italic text-outline">
-                  Analyzes data from medication logs and recent symptom tracking.
+                <p className="text-sm italic leading-relaxed text-on-surface-variant">
+                  Focus: ADHD medication check-ins and physiological symptom tracking.
+                </p>
+
+                <div className="space-y-2 pt-1">
+                  <button
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-primary to-primary-dim px-4 py-3 font-headline font-semibold text-white shadow-[0_16px_28px_rgba(62,102,98,0.16)] transition-transform active:scale-[0.98]"
+                    onClick={() => setActivePreview('julian')}
+                    type="button"
+                  >
+                    <CheckCircle2 size={18} />
+                    Preview Session Notes
+                  </button>
+                  <p className="text-center text-[10px] italic text-outline">
+                    Prototype summary using mock medication-log and symptom-tracking data.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-[2rem] border-l-4 border-primary bg-surface-container-low p-5 shadow-sm transition-colors hover:bg-surface-container-high">
+            <div className="flex gap-4">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-surface-container-highest">
+                <Image
+                  src="https://picsum.photos/seed/sarah-mitchell/220/220"
+                  alt="Sarah Mitchell"
+                  fill
+                  sizes="64px"
+                  className="object-cover"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <h2 className="font-headline text-xl font-bold text-on-surface">Sarah Mitchell</h2>
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-secondary">ADHD Coach</p>
+                <p className="text-sm leading-relaxed text-on-surface-variant">
+                  Focus: Current strategies, executive function tools, and present-day goals.
                 </p>
               </div>
             </div>
-          </div>
-        </div>
 
-        <div className="rounded-[2rem] border-l-4 border-primary bg-surface-container-low p-5 shadow-sm transition-colors hover:bg-surface-container-high">
-          <div className="flex gap-4">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-surface-container-highest">
-              <Image
-                src="https://picsum.photos/seed/sarah-mitchell/220/220"
-                alt="Sarah Mitchell"
-                fill
-                sizes="64px"
-                className="object-cover"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <h2 className="font-headline text-xl font-bold text-on-surface">Sarah Mitchell</h2>
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-secondary">ADHD Coach</p>
-              <p className="text-sm leading-relaxed text-on-surface-variant">
-                Focus: Current strategies, executive function tools, and present-day goals.
+            <div className="mt-4 space-y-2">
+              <button
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-surface-container-highest px-4 py-3 font-medium text-on-surface transition-colors hover:bg-surface-container"
+                onClick={() => setActivePreview('sarah')}
+                type="button"
+              >
+                <BookOpen size={18} />
+                Preview Session Notes
+              </button>
+              <p className="px-1 text-[10px] italic text-outline">
+                Prototype summary using mock daily-task, energy, and follow-through data.
               </p>
             </div>
           </div>
 
-          <div className="mt-4 space-y-2">
-            <button className="flex w-full items-center justify-center gap-2 rounded-2xl bg-surface-container-highest px-4 py-3 font-medium text-on-surface transition-colors hover:bg-surface-container">
-              <BookOpen size={18} />
-              Prepare for Appointment
-            </button>
-            <p className="px-1 text-[10px] italic text-outline">
-              Compiled from daily tasks, energy, and follow-through trends.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="flex flex-col justify-between rounded-[1.75rem] bg-surface-container-low p-5 shadow-sm">
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-tertiary-container text-tertiary">
-                  <BookOpen size={20} />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="flex flex-col justify-between rounded-[1.75rem] bg-surface-container-low p-5 shadow-sm">
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-tertiary-container text-tertiary">
+                    <BookOpen size={20} />
+                  </div>
+                  <div>
+                    <h3 className="font-headline text-lg font-bold text-on-surface">Marcus Thorne</h3>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-tertiary">Counsellor</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-headline text-lg font-bold text-on-surface">Marcus Thorne</h3>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-tertiary">Counsellor</p>
-                </div>
+                <p className="text-sm leading-relaxed text-on-surface-variant">
+                  Focus: Past history, emotional regulation, and talk therapy sessions.
+                </p>
               </div>
-              <p className="text-sm leading-relaxed text-on-surface-variant">
-                Focus: Past history, emotional regulation, and talk therapy sessions.
-              </p>
+
+              <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-outline-variant px-4 py-3 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-container-highest">
+                <Lightbulb size={16} />
+                Prepare Notes
+              </button>
             </div>
 
-            <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-outline-variant px-4 py-3 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-container-highest">
-              <Lightbulb size={16} />
-              Prepare Notes
-            </button>
-          </div>
-
-          <div className="flex flex-col justify-between rounded-[1.75rem] bg-surface-container-low p-5 shadow-sm">
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-container text-primary">
-                  <Heart size={20} />
+            <div className="flex flex-col justify-between rounded-[1.75rem] bg-surface-container-low p-5 shadow-sm">
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-container text-primary">
+                    <Heart size={20} />
+                  </div>
+                  <div>
+                    <h3 className="font-headline text-lg font-bold text-on-surface">Dr. Elena Rodriguez</h3>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Primary Care</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-headline text-lg font-bold text-on-surface">Dr. Elena Rodriguez</h3>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Primary Care</p>
-                </div>
+                <p className="text-sm leading-relaxed text-on-surface-variant">
+                  Focus: General health check-ups and physical well-being tracking.
+                </p>
               </div>
-              <p className="text-sm leading-relaxed text-on-surface-variant">
-                Focus: General health check-ups and physical well-being tracking.
-              </p>
+
+              <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-outline-variant px-4 py-3 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-container-highest">
+                <Calendar size={16} />
+                View Summary
+              </button>
             </div>
-
-            <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-outline-variant px-4 py-3 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-container-highest">
-              <Calendar size={16} />
-              View Summary
-            </button>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <button className="flex w-full flex-col items-center justify-center gap-2 rounded-[1.75rem] border-2 border-dashed border-outline-variant px-6 py-8 text-outline transition-colors hover:border-primary hover:text-primary">
-        <PlusCircle size={28} />
-        <span className="font-headline text-lg font-semibold">Add Specialist to Team</span>
-      </button>
-    </motion.div>
+        <button className="flex w-full flex-col items-center justify-center gap-2 rounded-[1.75rem] border-2 border-dashed border-outline-variant px-6 py-8 text-outline transition-colors hover:border-primary hover:text-primary">
+          <PlusCircle size={28} />
+          <span className="font-headline text-lg font-semibold">Add Specialist to Team</span>
+        </button>
+      </motion.div>
+
+      <SessionNotesModal previewId={activePreview} onClose={() => setActivePreview(null)} />
+    </>
   );
 };
 
@@ -1064,14 +1252,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-surface selection:bg-primary-container">
-      {view === 'team' ? (
-        <TeamHeader />
-      ) : (
-        <Header
-          title={view === 'home' ? 'Mind Sync' : view === 'log' ? 'Daily Log' : view === 'roadmap' ? 'Roadmap' : 'Mind Sync'}
-          showMenu={view === 'insights' || view === 'schedule'}
-        />
-      )}
+      <Header title={VIEW_TITLES[view]} />
 
       <main>
         <AnimatePresence mode="wait">
