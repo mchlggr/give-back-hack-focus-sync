@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Mind Sync',
+  title: 'Focus Sync',
   description: 'A comprehensive mental health and medication tracking sanctuary.',
 };
 

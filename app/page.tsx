@@ -49,7 +49,7 @@ type SessionNotesPreview = {
 };
 
 const VIEW_TITLES: Record<View, string> = {
-  home: 'Mind Sync',
+  home: 'Focus Sync',
   log: 'Daily Log',
   roadmap: 'Roadmap',
   insights: 'Insights',
