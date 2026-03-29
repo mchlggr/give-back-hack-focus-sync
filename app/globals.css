@@ -1,26 +1,52 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lexend:wght@300;400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-headline: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: #fbf9f4;
+  --color-on-background: #31332e;
+  --color-surface: #fbf9f4;
+  --color-on-surface: #31332e;
+  --color-primary: #3e6662;
+  --color-primary-dim: #325a56;
+  --color-primary-container: #c0ebe6;
+  --color-on-primary-container: #315855;
+  --color-secondary: #4e6458;
+  --color-secondary-dim: #6f8578;
+  --color-secondary-container: #d0e8d9;
+  --color-on-secondary-container: #2f4b40;
+  --color-tertiary: #46617e;
+  --color-tertiary-container: #c0ddff;
+  --color-on-tertiary-container: #334f6b;
+  --color-surface-container-lowest: #fffdf9;
+  --color-surface-container-low: #f5f4ed;
+  --color-surface-container: #efeee7;
+  --color-surface-container-high: #e9e8e1;
+  --color-surface-container-highest: #e3e3db;
+  --color-on-surface-variant: #5e6059;
+  --color-outline: #7a7b75;
+  --color-outline-variant: #b2b2ab;
+  --color-error: #a83836;
+  --color-error-container: #fa746f;
+
+  --shadow-ambient: 0 20px 40px rgba(62, 102, 98, 0.18);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    @apply h-full;
+    color-scheme: light;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply min-h-full bg-surface text-on-surface font-body;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
 }

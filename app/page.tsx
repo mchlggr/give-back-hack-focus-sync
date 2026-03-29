@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState, useEffect, FC } from 'react';
+import Image from 'next/image';
+import { useState, type FC } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Home,
@@ -17,23 +18,21 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
-  MoreVertical,
   ArrowRight,
   Lightbulb,
   Mic,
   Paperclip,
   Share2,
   Target,
-  BarChart2,
-  User,
-  Settings,
   Menu,
-  Stethoscope,
-  Droplets,
-  Flag,
-  Verified
+  Verified,
+  type LucideIcon,
 } from 'lucide-react';
-import { View, Reminder, DailyLog } from './types';
+import type { DailyLog, View } from './types';
+
+type LogFormData = Omit<DailyLog, 'sleepHours'> & {
+  sleepHours: string;
+};
 
 // --- Components ---
 
@@ -43,14 +42,18 @@ const BottomNav = ({ activeView, setView }: { activeView: View, setView: (v: Vie
     { id: 'log', label: 'Log', icon: PlusCircle },
     { id: 'roadmap', label: 'Roadmap', icon: TrendingUp },
     { id: 'team', label: 'Team', icon: Users },
-  ];
+  ] satisfies Array<{
+    id: View;
+    label: string;
+    icon: LucideIcon;
+  }>;
 
   return (
     <nav className="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-surface/80 backdrop-blur-md rounded-t-[24px] z-50 shadow-[0_-8px_24px_rgba(49,51,46,0.06)]">
       {navItems.map((item) => (
         <button
           key={item.id}
-          onClick={() => setView(item.id as View)}
+          onClick={() => setView(item.id)}
           className={`flex flex-col items-center justify-center px-4 py-1 transition-all active:scale-95 ${
             activeView === item.id
               ? 'bg-gradient-to-br from-primary to-[#618985] text-white rounded-2xl'
@@ -71,11 +74,13 @@ const Header = ({ title, showMenu = false }: { title: string, showMenu?: boolean
       {showMenu && <Menu className="text-primary cursor-pointer" size={24} />}
       {!showMenu && (
         <div className="w-8 h-8 rounded-full overflow-hidden bg-surface-container">
-          <img
+          <Image
             src="https://picsum.photos/seed/alex/100/100"
             alt="Profile"
+            width={100}
+            height={100}
+            sizes="32px"
             className="w-full h-full object-cover"
-            referrerPolicy="no-referrer"
           />
         </div>
       )}
@@ -115,7 +120,7 @@ const HomeView: FC<{ setView: (v: View) => void }> = ({ setView }) => {
           </div>
           <div className="relative z-10 mt-4 flex items-center gap-2">
             <CheckCircle2 size={24} className="text-primary-container" />
-            <p className="font-medium">You're doing great! Today is 12% higher than yesterday.</p>
+            <p className="font-medium">You&apos;re doing great! Today is 12% higher than yesterday.</p>
           </div>
           <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-primary-container/20 rounded-full blur-3xl"></div>
           <div className="absolute right-10 top-0 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
@@ -219,14 +224,15 @@ const HomeView: FC<{ setView: (v: View) => void }> = ({ setView }) => {
             </div>
           </div>
           <div className="md:col-span-2 relative overflow-hidden rounded-[1.5rem] h-28">
-            <img
+            <Image
               src="https://picsum.photos/seed/nature/800/200"
               alt="Serene Greenery"
-              className="w-full h-full object-cover"
-              referrerPolicy="no-referrer"
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-surface-container-high/80 to-transparent flex items-end p-4">
-              <p className="text-on-surface text-xs font-medium italic">"Nature does not hurry, yet everything is accomplished."</p>
+              <p className="text-on-surface text-xs font-medium italic">&ldquo;Nature does not hurry, yet everything is accomplished.&rdquo;</p>
             </div>
           </div>
         </div>
@@ -253,7 +259,7 @@ const HomeView: FC<{ setView: (v: View) => void }> = ({ setView }) => {
 
 const LogView: FC<{ onComplete: () => void }> = ({ onComplete }) => {
   const [step, setStep] = useState(1);
-  const [logData, setLogData] = useState({
+  const [logData, setLogData] = useState<LogFormData>({
     mood: '',
     medication: '',
     appetite: 3,
@@ -270,7 +276,7 @@ const LogView: FC<{ onComplete: () => void }> = ({ onComplete }) => {
     else onComplete();
   };
 
-  const updateData = (key: keyof typeof logData, value: any) => {
+  const updateData = <K extends keyof LogFormData>(key: K, value: LogFormData[K]) => {
     setLogData(prev => ({ ...prev, [key]: value }));
   };
 
@@ -406,7 +412,7 @@ const LogView: FC<{ onComplete: () => void }> = ({ onComplete }) => {
                   min="1"
                   type="range"
                   value={logData.appetite}
-                  onChange={(e) => updateData('appetite', parseInt(e.target.value))}
+                  onChange={(e) => updateData('appetite', Number.parseInt(e.target.value, 10))}
                 />
                 <div className="flex justify-between mt-4 px-1">
                   <span className="font-label text-xs text-outline">Suppressed</span>
@@ -434,7 +440,7 @@ const LogView: FC<{ onComplete: () => void }> = ({ onComplete }) => {
           >
             <header className="space-y-4">
               <h1 className="font-headline text-2xl font-bold text-on-background">Sleep Quality</h1>
-              <p className="text-on-surface-variant">Reflect on last night's rest.</p>
+              <p className="text-on-surface-variant">Reflect on last night&apos;s rest.</p>
             </header>
             <div className="grid grid-cols-1 gap-6">
               <div className="space-y-3">
@@ -521,7 +527,7 @@ const LogView: FC<{ onComplete: () => void }> = ({ onComplete }) => {
                   min="0"
                   type="range"
                   value={logData.taskCompletion}
-                  onChange={(e) => updateData('taskCompletion', parseInt(e.target.value))}
+                  onChange={(e) => updateData('taskCompletion', Number.parseInt(e.target.value, 10))}
                 />
               </div>
             </div>
@@ -603,7 +609,7 @@ const LogView: FC<{ onComplete: () => void }> = ({ onComplete }) => {
                       min="1"
                       type="range"
                       value={logData.socialConnection}
-                      onChange={(e) => updateData('socialConnection', parseInt(e.target.value))}
+                      onChange={(e) => updateData('socialConnection', Number.parseInt(e.target.value, 10))}
                     />
                     <span className="text-primary">😊</span>
                   </div>
@@ -765,7 +771,7 @@ const InsightsView: FC = () => {
     >
       <section className="space-y-1">
         <h2 className="text-3xl font-bold tracking-tight text-on-surface">Your Day at a Glance</h2>
-        <p className="text-on-surface-variant">Neutral insights based on today's signals.</p>
+        <p className="text-on-surface-variant">Neutral insights based on today&apos;s signals.</p>
       </section>
 
       <div className="grid grid-cols-1 gap-4">
@@ -777,7 +783,7 @@ const InsightsView: FC = () => {
             <h3 className="font-semibold text-lg">Medication Insight</h3>
           </div>
           <div className="space-y-3">
-            <p className="text-on-surface leading-relaxed">Based on your responses, not taking your meds as prescribed is not suggested. Here's what can happen:</p>
+            <p className="text-on-surface leading-relaxed">Based on your responses, not taking your meds as prescribed is not suggested. Here&apos;s what can happen:</p>
             <ul className="space-y-2">
               {[
                 'Increased difficulty with executive function and task initiation.',
