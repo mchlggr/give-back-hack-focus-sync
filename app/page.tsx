@@ -298,7 +298,7 @@ const HomeView: FC<{ setView: (v: View) => void }> = ({ setView }) => {
       className="pt-28 px-6 pb-32 max-w-4xl mx-auto space-y-8"
     >
       <section className="space-y-1">
-        <h1 className="font-headline text-3xl font-extrabold tracking-tight text-on-surface">Hello, Alex</h1>
+        <h1 className="font-headline text-3xl font-extrabold tracking-tight text-on-surface">Hello, Sarah</h1>
         <p className="text-on-surface-variant font-medium">Your sanctuary is ready for today.</p>
       </section>
 
